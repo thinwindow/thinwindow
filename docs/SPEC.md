@@ -65,8 +65,11 @@ The plugin also ships three user-invoked skills: `/thinwindow:resume` (#33),
 `/thinwindow:brief` (#33) and `/thinwindow:report` (#31). They set
 `disable-model-invocation: true`, so they add nothing to the skill listing,
 and `metadata.internal: true`, so `npx skills` doesn't install them where
-`${CLAUDE_PLUGIN_ROOT}` doesn't exist. An injected command (`` !`…` ``)
-must always exit 0: a failing one aborts the whole skill.
+`${CLAUDE_PLUGIN_ROOT}` doesn't exist. They have no injected command
+(`` !`…` ``) and no `allowed-tools`, which the plugin directory accepts only
+from Verified organizations: they tell Claude to run their script with the
+Bash tool, which the user approves like any command. The scripts always exit
+0.
 
 `profiles/thinwindow-minimal.md` is an opt-in profile the user copies to
 `~/.claude/agents/` (G3); it isn't part of the plugin.

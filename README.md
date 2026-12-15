@@ -67,8 +67,10 @@ removes the built-in tools the maintainer's sessions almost never used:
 - in the desktop app: artifacts, design sync, file cards, feedback and review
   findings.
 
+Save [profiles/thinwindow-minimal.md](profiles/thinwindow-minimal.md) in
+`~/.claude/agents/`, then start Claude Code with it:
+
 ```bash
-curl -fsSL --create-dirs -o ~/.claude/agents/thinwindow-minimal.md https://raw.githubusercontent.com/thinwindow/thinwindow/main/profiles/thinwindow-minimal.md
 claude --agent thinwindow-minimal
 ```
 
@@ -296,6 +298,12 @@ Project values override home values.
 | `allowlist.paths`, `allowlist.commands` | `[]` | Files and commands ThinWindow never blocks |
 
 Every option, and what each hook does: [docs/configuration.md](docs/configuration.md).
+
+## Upgrading to 0.5.3
+
+- **`/thinwindow:resume` and `/thinwindow:report` have Claude run their
+  script** with the Bash tool, instead of running it as the command loads.
+  Claude Code asks before it runs it, unless your permission rules allow it.
 
 ## Upgrading to 0.5.2
 

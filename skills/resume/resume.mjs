@@ -4,11 +4,13 @@
 //
 //   node resume.mjs <plugin data dir> <project dir>
 //
-// Always exits 0: a failing injected command aborts the whole skill.
-// https://code.claude.com/docs/en/skills#inject-dynamic-context
+// Always exits 0, so Claude reads "no brief" instead of a failed command.
+import { resolve } from 'node:path';
 import { resumeText } from '../../hooks/lib/brief.mjs';
 
-const [dataDir, projectDir] = process.argv.slice(2);
+// The skill passes each folder with a trailing slash; the brief's folder is
+// keyed on the path without it.
+const [dataDir, projectDir] = process.argv.slice(2).map((p) => (p ? resolve(p) : p));
 try {
   process.stdout.write(resumeText({ dataDir, projectDir }));
 } catch {

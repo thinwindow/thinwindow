@@ -206,6 +206,15 @@ test('/thinwindow:resume prints the short brief, its age, commits since, and the
   assert.match(resumeText({ dataDir: s.data, projectDir: s.dir }), /^No ThinWindow brief/);
 });
 
+test('the resume script finds the brief when the skill passes the folders with a trailing slash', () => {
+  const s = session();
+  writeFileSync(s.transcript, jsonl(turns(s.dir).flat()));
+  updateBrief({ dataDir: s.data, projectDir: s.dir, sessionId: 's1', transcriptPath: s.transcript, cwd: s.dir, lastMessage: 'Done.' });
+  const r = spawnSync(process.execPath, [join(ROOT, 'skills', 'resume', 'resume.mjs'), `${s.data}/`, `${s.dir}/`], { encoding: 'utf8' });
+  assert.equal(r.status, 0);
+  assert.doesNotMatch(r.stdout, /^No ThinWindow brief/);
+});
+
 test('the resume script exits 0 with or without a brief', () => {
   const script = join(ROOT, 'skills', 'resume', 'resume.mjs');
   for (const args of [[], [tempDir(), tempDir()]]) {
@@ -237,8 +246,7 @@ test('the resume and brief skills are user-invoked only', () => {
   }
   const resume = readFileSync(join(ROOT, 'skills', 'resume', 'SKILL.md'), 'utf8');
   const cmd = 'node "${CLAUDE_PLUGIN_ROOT}/skills/resume/resume.mjs"';
-  assert.ok(resume.includes(`\n!\`${cmd} "\${CLAUDE_PLUGIN_DATA}" "\${CLAUDE_PROJECT_DIR}"\`\n`));
-  assert.ok(resume.includes(`\n  - Bash(${cmd} *)\n`), 'allowed-tools pre-approves the injected command');
+  assert.ok(resume.includes(`\n${cmd} "\${CLAUDE_PLUGIN_DATA}/" "\${CLAUDE_PROJECT_DIR}/"\n`), 'tells Claude to run the script');
   assert.ok(!readFileSync(join(ROOT, 'skills', 'brief', 'SKILL.md'), 'utf8').includes('!`'), 'the brief skill runs nothing');
 });
 

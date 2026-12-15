@@ -109,17 +109,24 @@ test('validateSkill and parseFrontmatter', () => {
   assert.ok(validateSkill('---\nname: a\ndescription: x\nmodel: opus\nmetadata:\n  internal: true\n---\n', 'a').length > 0);
 });
 
-test('the report skill is user-invoked and runs the bundled script', () => {
+test('the report skill is user-invoked and has Claude run the bundled script', () => {
   const skill = readFileSync(join(ROOT, 'skills', 'report', 'SKILL.md'), 'utf8');
   assert.deepEqual(validateSkill(skill, 'report'), []);
   // Out of the skill listing paid on every request.
   assert.equal(parseFrontmatter(skill)['disable-model-invocation'], 'true');
-  const m = /^!`node "\$\{CLAUDE_PLUGIN_ROOT\}\/([^"]+)" \$ARGUMENTS`$/m.exec(skill);
-  assert.ok(m, 'injects the script output with !`...`');
+  const m = /^node "\$\{CLAUDE_PLUGIN_ROOT\}\/([^"]+)" \$ARGUMENTS$/m.exec(skill);
+  assert.ok(m, 'tells Claude to run the script');
   assert.ok(existsSync(join(ROOT, m[1])), m[1]);
-  // Outside auto mode an injected command that isn't allowed aborts the skill,
-  // so the skill pre-approves exactly that command, with or without --json.
-  assert.ok(skill.includes(`\n  - Bash(node "\${CLAUDE_PLUGIN_ROOT}/${m[1]}" *)\n`), 'allowed-tools pre-approves the injected command');
+});
+
+// The plugin directory accepts inline shell and pre-approved commands only
+// from Verified organizations: the skills ask Claude to run their scripts.
+test('no skill injects a command or pre-approves one', () => {
+  for (const name of readdirSync(join(ROOT, 'skills'))) {
+    const skill = readFileSync(join(ROOT, 'skills', name, 'SKILL.md'), 'utf8');
+    assert.doesNotMatch(skill, /(^|[^`])!`/, `${name}: inline shell`);
+    assert.equal(parseFrontmatter(skill)['allowed-tools'], undefined, `${name}: allowed-tools`);
+  }
 });
 
 test('sync-rules replaces only the marked block', () => {
