@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "thinwindow",
   "displayName": "ThinWindow",
-  "version": "0.5.2",
-  "description": "Keeps long Claude Code sessions cheap: it trims oversized reads and command output, shows what each request carries, and offers a fresh start from a short brief when the prompt cache expires. Plugin and Agent Skill.",
+  "version": "0.5.4",
+  "description": "Spend fewer tokens by reading less: ThinWindow's reading rules as an Agent Skill, and /thinwindow:brief for a handoff before you step away. This edition holds only instructions; the full plugin, with hooks, installs from GitHub.",
   "author": {
     "name": "Iván Luna",
     "url": "https://github.com/imprvhub"
@@ -13,5 +13,12 @@
   "supportUrl": "https://github.com/thinwindow/thinwindow/issues",
   "privacyPolicyUrl": "https://github.com/thinwindow/thinwindow#what-it-reads-writes-and-sends",
   "license": "MIT",
-  "keywords": ["context", "tokens", "cost", "hooks", "prompt-cache", "resume", "session"]
+  "keywords": [
+    "context",
+    "tokens",
+    "cost",
+    "skills",
+    "reading",
+    "session"
+  ]
 }

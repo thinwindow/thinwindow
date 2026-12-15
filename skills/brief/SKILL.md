@@ -1,6 +1,6 @@
 ---
 name: brief
-description: Before stepping away, have Claude write a handoff of this session while its cache is still warm. /thinwindow:resume brings it into a fresh session.
+description: Before stepping away, have Claude write a handoff of this session while its cache is still warm. Paste it into a fresh session to continue there.
 disable-model-invocation: true
 metadata:
   internal: true
