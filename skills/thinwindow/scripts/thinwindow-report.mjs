@@ -495,10 +495,8 @@ Where your Claude Code sessions' context cost went, from the transcripts in
 aggregate numbers only and sends nothing. --json prints a short summary you
 can choose to share.`;
 
-// Always exits 0, with a message: /thinwindow:report runs this through an
-// injected command, and a command that fails aborts the whole skill, so the
-// user would see neither the usage nor "format not recognized".
-// https://code.claude.com/docs/en/skills#inject-dynamic-context
+// Always exits 0, with a message, so Claude shows the usage or "format not
+// recognized" instead of a failed command.
 export async function main(argv = process.argv.slice(2), { stdout = process.stdout } = {}) {
   const flags = argv.filter((a) => a.startsWith('-'));
   const folders = argv.filter((a) => !a.startsWith('-'));

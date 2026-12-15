@@ -6,6 +6,20 @@ project uses [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-15
+
+### Changed
+
+- `/thinwindow:resume` and `/thinwindow:report` tell Claude to run their
+  script with the Bash tool, which Claude Code asks about like any command.
+  They no longer inject it with `` !`…` `` or pre-approve it in
+  `allowed-tools`, which the plugin directory accepts only from Verified
+  organizations.
+- `/thinwindow:resume` passes its folders with a trailing slash, as the
+  directory asks after a folder variable that an argument follows.
+- The README tells you where to save the `thinwindow-minimal` profile instead
+  of showing a command that downloads it.
+
 ## [0.5.2] - 2026-12-15
 
 ### Removed
@@ -438,7 +452,8 @@ benchmark harness. No benchmark results were recorded at this version.
   (Windows short names like `RUNNER~1`) as the home directory; only a
   leading `~` is.
 
-[Unreleased]: https://github.com/thinwindow/thinwindow/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/thinwindow/thinwindow/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/thinwindow/thinwindow/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/thinwindow/thinwindow/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/thinwindow/thinwindow/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/thinwindow/thinwindow/compare/v0.4.1...v0.5.0

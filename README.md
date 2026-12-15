@@ -1,6 +1,6 @@
 <div align="center">
 
-![ThinWindow logo](https://raw.githubusercontent.com/thinwindow/thinwindow/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/assets/icon.iconset/icon_128x128.png)
+![ThinWindow logo](https://raw.githubusercontent.com/thinwindow/thinwindow/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/assets/icon.iconset/icon_128x128.png)
 
 </div>
 
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://thinwindow.github.io/"><img src="https://raw.githubusercontent.com/thinwindow/thinwindow/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/assets/cover.png" alt="The ThinWindow documentation site" width="720"></a>
+  <a href="https://thinwindow.github.io/"><img src="https://raw.githubusercontent.com/thinwindow/thinwindow/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/assets/cover.png" alt="The ThinWindow documentation site" width="720"></a>
 </p>
 
 ## Why context is the bill
@@ -67,8 +67,10 @@ removes the built-in tools the maintainer's sessions almost never used:
 - in the desktop app: artifacts, design sync, file cards, feedback and review
   findings.
 
+Save [profiles/thinwindow-minimal.md](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/profiles/thinwindow-minimal.md) in
+`~/.claude/agents/`, then start Claude Code with it:
+
 ```bash
-curl -fsSL --create-dirs -o ~/.claude/agents/thinwindow-minimal.md https://raw.githubusercontent.com/thinwindow/thinwindow/main/profiles/thinwindow-minimal.md
 claude --agent thinwindow-minimal
 ```
 
@@ -81,7 +83,7 @@ project's `.claude/settings.json`. ThinWindow never turns it on for you.
   list it among your subagents, one line with its tool list. Delete the file
   to remove it.
 - **The copy doesn't update itself** when Claude Code adds tools. The exact
-  list is in [the file](https://github.com/thinwindow/thinwindow/blob/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/profiles/thinwindow-minimal.md).
+  list is in [the file](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/profiles/thinwindow-minimal.md).
 
 ### During: keep the window thin while you work
 
@@ -90,7 +92,7 @@ Claude's context: locate before reading and read only the range you need; cap
 command output; check that code needs to exist before writing it, then make
 the smallest change; don't narrate between tool calls, and end with three
 lines at most. They stay under 2,000 characters, which CI enforces:
-[`rules/thinwindow.md`](https://github.com/thinwindow/thinwindow/blob/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/rules/thinwindow.md).
+[`rules/thinwindow.md`](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/rules/thinwindow.md).
 
 **The guards.** Hooks that act on the tool call itself, before or after it
 runs but before its result enters the context, so enforcing them costs no
@@ -219,7 +221,7 @@ OpenCode…). You get the rules, `thinwindow-run` and the report script:
 npx skills add thinwindow/thinwindow
 ```
 
-**Agents that read `AGENTS.md`:** paste [`adapters/AGENTS.md`](https://github.com/thinwindow/thinwindow/blob/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/adapters/AGENTS.md)
+**Agents that read `AGENTS.md`:** paste [`adapters/AGENTS.md`](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/adapters/AGENTS.md)
 into your project's `AGENTS.md`.
 
 Turn ThinWindow off at any time with `THINWINDOW=off`, or with
@@ -273,7 +275,7 @@ checked with a different method
     continuing cost less.
 
 The method, the raw rows and the agents' scrubbed transcripts are public:
-[`bench/README.md`](https://github.com/thinwindow/thinwindow/blob/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/bench/README.md).
+[`bench/README.md`](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/bench/README.md).
 
 ## Configuration
 
@@ -295,7 +297,13 @@ Project values override home values.
 | `noisyCommands` | built-in list | Extra noisy-command patterns |
 | `allowlist.paths`, `allowlist.commands` | `[]` | Files and commands ThinWindow never blocks |
 
-Every option, and what each hook does: [docs/configuration.md](https://github.com/thinwindow/thinwindow/blob/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/docs/configuration.md).
+Every option, and what each hook does: [docs/configuration.md](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/docs/configuration.md).
+
+## Upgrading to 0.5.3
+
+- **`/thinwindow:resume` and `/thinwindow:report` have Claude run their
+  script** with the Bash tool, instead of running it as the command loads.
+  Claude Code asks before it runs it, unless your permission rules allow it.
 
 ## Upgrading to 0.5.2
 
@@ -400,7 +408,7 @@ recognized" instead of printing wrong numbers.
   chat get the parts listed in [Where it works](#where-it-works).
 - **US$ figures are estimates at the API list price.** They aren't a bill.
 - **No warranty.** ThinWindow is provided "as is" under the
-  [MIT License](https://github.com/thinwindow/thinwindow/blob/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/LICENSE). The hooks are designed to fail open, and the tests
+  [MIT License](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/LICENSE). The hooks are designed to fail open, and the tests
   cover that, but review the code before you trust it with real work.
 
 ## FAQ
@@ -452,7 +460,7 @@ The most useful contributions, in order:
    reacts, add a few targeted runs whose pass criteria are written before
    running them.
 
-The workflow is in [CONTRIBUTING.md](https://github.com/thinwindow/thinwindow/blob/b7eccd4dcd2efbf9ceaea4c3db3644e8ef3bfae6/CONTRIBUTING.md).
+The workflow is in [CONTRIBUTING.md](https://github.com/thinwindow/thinwindow/blob/e3bb37ac47d9c19be2faa3ba9c7559b30636cf98/CONTRIBUTING.md).
 
 ## Also by the author
 
