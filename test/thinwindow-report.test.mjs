@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PRICES as BENCH_PRICES } from '../bench/lib/pricing.mjs';
-import { PRICES, buildReport, defaultRoot, formatJson, formatText } from '../skills/thinwindow/scripts/thinwindow-report.mjs';
+import { PRICES, buildReport, formatJson, formatText } from '../skills/thinwindow/scripts/thinwindow-report.mjs';
 import { tempDir } from './helpers.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -223,26 +223,24 @@ test('the price table matches bench/lib/pricing.mjs', () => {
   assert.deepEqual(PRICES, BENCH_PRICES);
 });
 
-test('reads the transcripts of the Claude Code config in use', () => {
-  assert.equal(defaultRoot({}, '/h'), join('/h', '.claude', 'projects'));
-  assert.equal(defaultRoot({ CLAUDE_CONFIG_DIR: '/cfg' }, '/h'), join('/cfg', 'projects'));
-});
-
-test('CLI: --json and the text report run end to end; an unknown flag prints the usage', () => {
+test('CLI: --json and the text report run end to end on the folder given; no folder or an unknown flag prints the usage', () => {
   const c = corpus({ 'p/a.jsonl': [req('m1', T0, { write: 50000 }), req('m2', T0 + MIN), req('m3', T0 + 2 * MIN)] });
-  const env = { ...process.env, CLAUDE_CONFIG_DIR: join(c.root, '..'), TMPDIR: c.stateBase, TEMP: c.stateBase, TMP: c.stateBase };
-  const text = spawnSync(process.execPath, [SCRIPT], { env, encoding: 'utf8' });
+  const env = { ...process.env, TMPDIR: c.stateBase, TEMP: c.stateBase, TMP: c.stateBase };
+  const text = spawnSync(process.execPath, [SCRIPT, c.root], { env, encoding: 'utf8' });
   assert.equal(text.status, 0, text.stderr);
   assert.match(text.stdout, /^ThinWindow report: 1 sessions, 3 requests/);
-  const json = spawnSync(process.execPath, [SCRIPT, '--json'], { env, encoding: 'utf8' });
+  const json = spawnSync(process.execPath, [SCRIPT, '--json', c.root], { env, encoding: 'utf8' });
   assert.equal(JSON.parse(json.stdout).requests, 3);
   // Exit 0 every time: a failing injected command aborts /thinwindow:report.
-  const usage = spawnSync(process.execPath, [SCRIPT, '--dir', '/'], { env, encoding: 'utf8' });
-  assert.equal(usage.status, 0);
-  assert.match(usage.stdout, /^usage: thinwindow-report \[--json\]/);
+  // With no folder it reads nothing: it never looks for Claude Code's config folder itself.
+  for (const args of [[], ['--json'], ['--dir', c.root], [c.root, c.root]]) {
+    const usage = spawnSync(process.execPath, [SCRIPT, ...args], { env, encoding: 'utf8' });
+    assert.equal(usage.status, 0);
+    assert.match(usage.stdout, /^usage: thinwindow-report \[--json\] <folder>/, args.join(' '));
+  }
   const changed = { type: 'assistant', timestamp: new Date(T0).toISOString(), message: { id: 'm1', usage: { tokens: { in: 5 } } } };
   const odd = corpus({ 'p/a.jsonl': [changed] });
-  const notRecognized = spawnSync(process.execPath, [SCRIPT], { env: { ...env, CLAUDE_CONFIG_DIR: join(odd.root, '..') }, encoding: 'utf8' });
+  const notRecognized = spawnSync(process.execPath, [SCRIPT, odd.root], { env, encoding: 'utf8' });
   assert.equal(notRecognized.status, 0);
   assert.match(notRecognized.stdout, /format not recognized/);
 });

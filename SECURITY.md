@@ -18,12 +18,9 @@ Only the latest release receives fixes.
 
 Useful context when assessing a report:
 
-- The Claude Code hooks run as your user, with Node.js, on five events: session
-  start, before each prompt you send, at the end of each turn, before each
-  `Read`, `Bash` and `Grep` tool call, and after each `Bash` call.
-- After a `Bash` call that succeeded, the hook receives the command's output,
-  as every PostToolUse hook does. It keeps nothing from it unless the command
-  is a noisy one (an install, build, test or lint), whose output it cuts.
+- The Claude Code hooks run as your user, with Node.js, on four events: session
+  start, before each prompt you send, at the end of each turn, and before each
+  `Read`, `Bash` and `Grep` tool call.
 - Before a tool call, the hooks read the files you or the agent point at (to
   count lines, build an outline, or detect lockfiles, minified and binary
   files), your `.thinwindow.json` files, and their own state file.
@@ -39,12 +36,12 @@ Useful context when assessing a report:
 - At the end of each turn, they keep a brief of the session in the plugin's
   data folder (`~/.claude/plugins/data/`). A brief holds excerpts of your
   prompts and of Claude's replies; `"briefs": false` stops writing them.
-- The Bash hook (for the output it cuts) and `thinwindow-run` write the full
-  output of those commands to `<os temp dir>/thinwindow/logs/`, created the
-  same way. Command output can contain secrets; you can delete the logs at any
-  time.
-- `/thinwindow:report` reads your Claude Code transcripts
-  (`~/.claude/projects/**/*.jsonl`) only when you run it, and writes nothing.
+- `thinwindow-run` writes the full output of the commands it runs to
+  `<os temp dir>/thinwindow/logs/`, created the same way. Command output can
+  contain secrets; you can delete the logs at any time.
+- `/thinwindow:report` reads the Claude Code transcripts in the folder you
+  name, only when you run it, and writes nothing. It never looks for Claude
+  Code's config folder on its own.
 - ThinWindow removes its own files once they're 7 days old, the next time it
   runs.
 - The hooks never return an `allow` decision, so they can't approve a tool

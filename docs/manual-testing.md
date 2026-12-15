@@ -43,9 +43,8 @@ tail -f /tmp/thinwindow-debug.txt | grep -i -E 'thinwindow|hook'
 
 ## 3. The hooks are registered
 
-Run `/hooks`. Expect five hooks with source `Plugin Hooks`: `SessionStart`,
-`UserPromptSubmit`, `Stop`, `PreToolUse` (matcher `Read|Bash|Grep`) and
-`PostToolUse` (matcher `Bash`).
+Run `/hooks`. Expect four hooks with source `Plugin Hooks`: `SessionStart`,
+`UserPromptSubmit`, `Stop` and `PreToolUse` (matcher `Read|Bash|Grep`).
 
 ## 4. SessionStart injects the rules
 
@@ -87,11 +86,7 @@ Prompt: `Run exactly this command: npm test`
 
 Expect no denial and no rewrite: the command runs as `npm test`, and a
 permission prompt appears only if your settings would prompt for `npm test`.
-When it succeeds with more than 10 lines, Claude gets a summary: `$ npm test`,
-an `exit 0 · <duration> · <n> lines of output` header, the last 10 lines, and
-`full log: <temp dir>/thinwindow/logs/...log`. The log file holds every line,
-and the debug log has a `Bash trim:` line. Make the test fail: its output comes
-back whole. Then prompt `Run exactly this command: thinwindow-run npm test`: the hook
+Its output comes back whole. Then prompt `Run exactly this command: thinwindow-run npm test`: the hook
 points it at `node '<plugin dir>/skills/thinwindow/scripts/thinwindow-run.mjs'`, so
 there is no *command not found*. A normal
 permission prompt still appears if your settings would prompt for it; allowing
@@ -180,9 +175,10 @@ hour. Then type `hola`.
 
 ## 17. `/thinwindow:report`
 
-Type `/thinwindow:report`, then `/thinwindow:report --json`. Expect aggregate
-numbers only: no prompts, paths or project names. The JSON has no US$
-amounts.
+Type `/thinwindow:report`: expect its usage and nothing read. Then
+`/thinwindow:report ~/.claude/projects` and
+`/thinwindow:report --json ~/.claude/projects`. Expect aggregate numbers only:
+no prompts, paths or project names. The JSON has no US$ amounts.
 
 ## 18. The `thinwindow-minimal` profile
 
@@ -192,7 +188,7 @@ claude --agent thinwindow-minimal --plugin-dir /path/to/thinwindow
 ```
 
 `/context` shows fewer system tools and no skill listing, and
-`/thinwindow:report` still runs. Delete the copy afterwards.
+`/thinwindow:report ~/.claude/projects` still runs. Delete the copy afterwards.
 
 ## Headless variant
 

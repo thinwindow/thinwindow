@@ -6,6 +6,22 @@ project uses [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-15
+
+### Removed
+
+- The hook after each Bash call that cut a noisy command's output (added in
+  0.5.0). Noisy commands run as written and their output comes back whole;
+  the rules still ask Claude to cap it. The plugin directory holds a version
+  that adds a hook for review, and 0.5.2 adds none over 0.4.0.
+
+### Changed
+
+- `/thinwindow:report` reads the transcripts in the folder you name
+  (`/thinwindow:report ~/.claude/projects`) and no longer looks for Claude
+  Code's config folder on its own. With no folder it prints its usage and
+  reads nothing.
+
 ## [0.5.1] - 2026-10-21
 
 ### Changed
@@ -422,7 +438,8 @@ benchmark harness. No benchmark results were recorded at this version.
   (Windows short names like `RUNNER~1`) as the home directory; only a
   leading `~` is.
 
-[Unreleased]: https://github.com/thinwindow/thinwindow/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/thinwindow/thinwindow/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/thinwindow/thinwindow/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/thinwindow/thinwindow/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/thinwindow/thinwindow/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/thinwindow/thinwindow/compare/v0.4.0...v0.4.1

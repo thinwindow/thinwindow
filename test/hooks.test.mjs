@@ -11,7 +11,6 @@ import { makeProject, tempDir } from './helpers.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PRE = join(ROOT, 'hooks', 'pre-tool-use.mjs');
-const POST = join(ROOT, 'hooks', 'post-tool-use.mjs');
 const START = join(ROOT, 'hooks', 'session-start.mjs');
 const RULES = readFileSync(join(ROOT, 'rules', 'thinwindow.md'), 'utf8').trim();
 const proj = makeProject();
@@ -118,25 +117,6 @@ test('rewrite mode returns updatedInput without a permission decision', () => {
   assert.deepEqual(out.updatedInput, { command: 'git diff --stat', description: 'Show changes' });
   assert.equal(out.permissionDecision, undefined);
   assert.match(out.additionalContext, /git diff --stat/);
-});
-
-test('PostToolUse replaces a long noisy output and leaves everything else alone', () => {
-  const input = {
-    session_id: 'post',
-    cwd: proj.root,
-    tool_name: 'Bash',
-    tool_input: { command: 'npm test' },
-    tool_response: { stdout: 'x\n'.repeat(500), stderr: '', interrupted: false, isImage: false },
-  };
-  const r = runHook(POST, input);
-  assert.equal(r.status, 0);
-  const out = r.json.hookSpecificOutput;
-  assert.equal(out.hookEventName, 'PostToolUse');
-  assert.match(out.updatedToolOutput.stdout, /^\$ npm test\nexit 0 · 500 lines of output\n/);
-  assert.equal(runHook(POST, { ...input, tool_input: { command: 'ls' } }).stdout, '');
-  assert.equal(runHook(POST, { ...input, tool_name: 'Read' }).stdout, '');
-  assert.equal(runHook(POST, input, { THINWINDOW: 'off' }).stdout, '');
-  assert.equal(runHook(POST, 'not json').status, 0);
 });
 
 test('a direct thinwindow-run call is pointed at the runner, even in soft-block mode', () => {

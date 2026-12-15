@@ -47,9 +47,8 @@ Short imperative rules, final wording tuned with the benchmark. Starting set:
   around the matches.
 - Don't read a whole file over ~300 lines. Read ranges.
 - Don't re-read what is already in context unless the file changed.
-- Cap command output: quiet flags, `| tail -n 40`, `--max-count`. (In the
-  plugin, the Bash hook cuts what a noisy command prints; the Agent Skill runs
-  noisy commands through `thinwindow-run`.)
+- Cap command output: quiet flags, `| tail -n 40`, `--max-count`. (The Agent
+  Skill runs noisy commands through `thinwindow-run`.)
 - Summaries before detail: `git diff --stat`, `git log -n 10 --oneline`.
 - Stop exploring once there is enough evidence to act.
 - Batch independent lookups into one call.
@@ -107,18 +106,13 @@ Hooks (`hooks/hooks.json`, Node scripts in `hooks/`):
     files.
   - Noisy commands (install/build/test/lint, configurable list) that aren't
     already capped → run as written (`"rewrite": true`, the default), so the
-    user's permission rules still match them, and PostToolUse cuts their
-    output. Until 0.5.0 they were wrapped with `thinwindow-run` through
+    user's permission rules still match them, and their output comes back
+    whole. 0.5.0 and 0.5.1 cut it in a PostToolUse hook, removed in 0.5.2 so
+    the plugin directory adds no hook over 0.4.0. Until 0.5.0 they were wrapped with `thinwindow-run` through
     `updatedInput`, which Claude Code checks against the permission rules, so
     a rule such as `Bash(npm test:*)` stopped matching and a new prompt
     appeared. With `"rewrite": false`, a soft block that suggests
     `thinwindow-run <cmd>`.
-- **PostToolUse `Bash`** (`"rewrite": true`): noisy, uncapped commands joined
-  by `&&` (with `cd`s), nothing else, that succeeded and printed more than 10
-  lines on a stream → that stream cut to its last 10 lines through
-  `updatedToolOutput`, with the path of a log in the OS temp dir that holds the
-  whole output; a cut stdout has a header (command, duration, line count). A failed command fires PostToolUseFailure instead, which
-  can't replace output, so it comes back as Claude Code returns it.
 - **PreToolUse `Grep`**: a content search with no `head_limit` gets
   `head_limit: 100`.
 - **Stop**: update the session brief (#33) from what the transcript gained

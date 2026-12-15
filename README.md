@@ -111,10 +111,10 @@ turn.
     run instead.
 - **Grep cap:** a content search with no limit gets one of 100 lines.
 
-**Long output.** When an install, build, test or lint succeeds, Claude gets its
-last 10 lines and the path of a log in a temp folder that holds all of it.
-Short output, and the output of a failed run, comes back as Claude Code returns
-it, so Claude sees the error.
+**Long output.** Installs, builds, tests and lints run as written and come
+back as Claude Code returns them; the rules ask Claude to cap them (a quiet
+flag or `| tail -n 40`). With `"rewrite": false`, an uncapped one is refused
+once, with a cheaper way to run it.
 
 **Fails open.**
 
@@ -176,8 +176,9 @@ keeps a brief for any later `/clear`.
 
 ### After: see where your context went
 
-**`/thinwindow:report`.** It reads the transcripts of your own Claude Code
-sessions on this machine and prints, on one screen:
+**`/thinwindow:report <folder>`.** It reads the transcripts of your own Claude
+Code sessions in the folder you name (Claude Code keeps them in
+`~/.claude/projects`) and prints, on one screen:
 
 - how much context each request re-sends, on average and in your longest
   sessions;
@@ -239,10 +240,11 @@ what works there, not measured.
 ## Check your own sessions
 
 Install ThinWindow, work as usual for a few days, then type
-`/thinwindow:report`. It shows where your sessions' context went, measured on
-your own work instead of a benchmark.
+`/thinwindow:report ~/.claude/projects`. It shows where your sessions' context
+went, measured on your own work instead of a benchmark.
 
-- **`/thinwindow:report --json`** prints a short summary without US$ amounts.
+- **`/thinwindow:report --json <folder>`** prints a short summary without US$
+  amounts.
   You can paste it in
   [#43](https://github.com/thinwindow/thinwindow/issues/43), which helps
   decide what ThinWindow builds next.
@@ -295,16 +297,23 @@ Project values override home values.
 
 Every option, and what each hook does: [docs/configuration.md](docs/configuration.md).
 
+## Upgrading to 0.5.2
+
+- **No hook after `Bash` calls.** 0.5.2 adds no hook over 0.4.0, so the plugin
+  directory can serve it: the output of a noisy command that succeeded is no
+  longer cut. The rules still ask Claude to cap it.
+- **`/thinwindow:report` reads the folder you name:**
+  `/thinwindow:report ~/.claude/projects`. With no folder it prints its usage
+  and reads nothing.
+
 ## Upgrading from 0.4
 
 - **Noisy commands run as written.** ThinWindow no longer rewrites them to
-  `node '…/thinwindow-run.mjs' <cmd>`; a new hook after each `Bash` call cuts
-  the output of the ones that succeeded. A permission rule you added for
+  `node '…/thinwindow-run.mjs' <cmd>`. A permission rule you added for
   `thinwindow-run` is no longer needed.
 - **In the desktop app** the cold-resume notice lets the prompt through with
   one line instead of holding it. `"coldResumeMode"` picks the behavior.
-- **`/thinwindow:report`** also counts the reads cut to an outline and the
-  command outputs cut.
+- **`/thinwindow:report`** also counts the reads cut to an outline.
 
 ## Upgrading from 0.3.0
 
@@ -326,8 +335,6 @@ Nothing that worked stops working, and every new part has its own off switch.
   - the tool call Claude Code passes to the hooks (a file path, a command or a
     search pattern), and the line count and outline of files Claude is about
     to read or print;
-  - the output of each `Bash` call that succeeded, which Claude Code passes to
-    the hook; it keeps and cuts only a noisy command's;
   - its settings in `.thinwindow.json`;
   - the environment variables `THINWINDOW`, `THINWINDOW_DEBUG`,
     `CLAUDE_PROJECT_DIR`, `CLAUDE_PLUGIN_DATA`,
@@ -347,8 +354,7 @@ Nothing that worked stops working, and every new part has its own off switch.
     refusals, when a cold-resume notice was last shown, and counts of what the
     hooks did;
   - one tiny file per project: when the setup-cost notice was last shown;
-  - the full log of each command whose output was cut, and of each command run
-    through `thinwindow-run`.
+  - the full log of each command run through `thinwindow-run`.
 - **Writes, to the plugin's data folder** (`~/.claude/plugins/data/`): one
   small brief per session, in a folder per project. A brief holds **excerpts
   of your prompts and of Claude's replies**:
@@ -371,9 +377,9 @@ Nothing that worked stops working, and every new part has its own off switch.
 **`/thinwindow:report`** reads your Claude Code transcripts, only when you run
 it.
 
-- **Reads:** `~/.claude/projects/**/*.jsonl` (`$CLAUDE_CONFIG_DIR/projects`
-  if you set it), one line at a time, and ThinWindow's own counts in the temp
-  folder. It writes nothing.
+- **Reads:** the `.jsonl` files in the folder you name, one line at a time,
+  and ThinWindow's own counts in the temp folder. It never looks for Claude
+  Code's config folder on its own. It writes nothing.
 - **Prints:** aggregate numbers, with its own labels.
 - **Never prints:** prompts, file contents, commands, paths, project names,
   session ids, or the names of your tools, models or MCP servers. A test checks
@@ -381,7 +387,7 @@ it.
 - **Sends:** nothing. Through the slash command, the printed numbers become
   part of your conversation, like any command output. To keep them out, run
   the script yourself:
-  `! node <plugin dir>/skills/thinwindow/scripts/thinwindow-report.mjs`.
+  `! node <plugin dir>/skills/thinwindow/scripts/thinwindow-report.mjs <folder>`.
 
 If Claude Code changes its transcript format, the report says "format not
 recognized" instead of printing wrong numbers.

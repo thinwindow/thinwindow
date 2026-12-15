@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // thinwindow-report: where your Claude Code sessions' context cost went.
 //
-//   thinwindow-report           a short text report
-//   thinwindow-report --json    a short summary you can choose to share
+//   thinwindow-report <folder>          a short text report
+//   thinwindow-report --json <folder>   a short summary you can choose to share
 //
-// Reads the transcripts under $CLAUDE_CONFIG_DIR/projects (default
-// ~/.claude/projects), one line at a time, and ThinWindow's own per-session
-// counts in the OS temp dir. Prints aggregate numbers only. Every string it
+// Reads the transcripts in the folder it is given, one line at a time, and
+// ThinWindow's own per-session counts in the OS temp dir. It never looks for
+// Claude Code's config folder on its own: the user names the folder. Prints aggregate numbers only. Every string it
 // prints is one of its own labels: never prompt, file, command or path
 // content, project names, session ids, or names of tools, models or MCP
 // servers. Sends nothing. No dependencies; Node >= 18.
@@ -17,7 +17,7 @@
 // more than 60 minutes after the previous one that writes over 20k tokens to
 // the cache; tool output is chars/4 tokens, an image ~1.6k, a document ~3k.
 import { createReadStream, readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -355,7 +355,7 @@ function formatProblem(t) {
 }
 
 // Scans everything and returns the summary: the object --json prints.
-export async function buildReport({ root = defaultRoot(), stateBase = tmpdir() } = {}) {
+export async function buildReport({ root, stateBase = tmpdir() }) {
   const t = newTotals();
   for (const f of transcriptFiles(root)) await scanFile(f, t);
   const version = (v) => (v ? v.join('.') : null);
@@ -410,10 +410,6 @@ export async function buildReport({ root = defaultRoot(), stateBase = tmpdir() }
     // Kept out of --json: what the user paid is theirs to share or not.
     _usd: { total: t.main.cost, cold: t.cold.cost },
   };
-}
-
-export function defaultRoot(env = process.env, home = homedir()) {
-  return join(env.CLAUDE_CONFIG_DIR || join(home, '.claude'), 'projects');
 }
 
 const tok = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e5 ? `${Math.round(n / 1e3)}k` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(Math.round(n)));
@@ -483,7 +479,7 @@ export function formatText(r) {
   if (r.subagents.requests) notes.push(`${int(r.subagents.requests)} sub-agent requests are left out`);
   if (!r.checkedVersion) notes.push(`checked against Claude Code up to ${CHECKED_UP_TO.join('.')}, some sessions are newer`);
   if (notes.length) out.push(`${notes.join('; ')}.`.replace(/^./, (ch) => ch.toUpperCase()));
-  out.push('Share these numbers: /thinwindow:report --json', '');
+  out.push('Share these numbers: /thinwindow:report --json <folder>', '');
   return out.join('\n');
 }
 
@@ -492,23 +488,25 @@ export function formatJson(r) {
   return `${JSON.stringify(shared, null, 2)}\n`;
 }
 
-const USAGE = `usage: thinwindow-report [--json]
+const USAGE = `usage: thinwindow-report [--json] <folder>
 
-Where your Claude Code sessions' context cost went, from the transcripts on
-this machine. Prints aggregate numbers only and sends nothing. --json prints a
-short summary you can choose to share.`;
+Where your Claude Code sessions' context cost went, from the transcripts in
+<folder>: the projects folder in your Claude Code config folder. Prints
+aggregate numbers only and sends nothing. --json prints a short summary you
+can choose to share.`;
 
 // Always exits 0, with a message: /thinwindow:report runs this through an
 // injected command, and a command that fails aborts the whole skill, so the
 // user would see neither the usage nor "format not recognized".
 // https://code.claude.com/docs/en/skills#inject-dynamic-context
 export async function main(argv = process.argv.slice(2), { stdout = process.stdout } = {}) {
-  const unknown = argv.filter((a) => a !== '--json');
-  if (unknown.length) {
+  const flags = argv.filter((a) => a.startsWith('-'));
+  const folders = argv.filter((a) => !a.startsWith('-'));
+  if (flags.some((a) => a !== '--json') || folders.length !== 1) {
     stdout.write(`${USAGE}\n`);
     return 0;
   }
-  const r = await buildReport();
+  const r = await buildReport({ root: folders[0] });
   stdout.write(argv.includes('--json') ? formatJson(r) : formatText(r));
   return 0;
 }

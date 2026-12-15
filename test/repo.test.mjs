@@ -166,6 +166,15 @@ test('the hooks read only the environment variables they name', () => {
   }
 });
 
+// The plugin directory treats Claude Code's config folder as a credential
+// store: nothing the plugin ships finds it on its own.
+test("the plugin never looks for Claude Code's config folder itself", () => {
+  const walk = (dir) => readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.mjs') ? [join(dir, e.name)] : []));
+  for (const f of [...walk('hooks'), ...walk('skills')]) {
+    assert.doesNotMatch(readFileSync(join(ROOT, f), 'utf8'), /CLAUDE_CONFIG_DIR|['"`]\.claude['"`/]|~\/\.claude/, f);
+  }
+});
+
 test('the directory branch points relative links at main', () => {
   const isDir = (p) => p === 'bench/results';
   const md = [

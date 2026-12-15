@@ -28,7 +28,7 @@ directory. Values in the project file override the home file; lists
 | --- | --- | --- |
 | `enabled` | `true` | `false` turns every hook off for that project (or everywhere, in `~/.thinwindow.json`). |
 | `maxReadLines` | `400` | A whole-file `Read` (no `offset`/`limit`) of a file with more lines than this returns its first 120 lines and an outline (with `rewrite` off, it is refused), and `cat` of such a file is refused. |
-| `rewrite` | `true` | Fixes wasteful calls in place instead of refusing them, so the agent doesn't spend a turn on a denial: caps an unbounded search or `git diff` (via the hook's `updatedInput`; the rewritten command still goes through your normal permission rules), and cuts the output of a noisy command that succeeded (see PostToolUse below). `false` refuses them instead, with a soft block, and leaves output as it is. |
+| `rewrite` | `true` | Fixes wasteful calls in place instead of refusing them, so the agent doesn't spend a turn on a denial: caps an unbounded search or `git diff` (via the hook's `updatedInput`; the rewritten command still goes through your normal permission rules). `false` refuses them instead, with a soft block. |
 | `briefs` | `true` | `false` stops the Stop hook from writing session briefs for `/thinwindow:resume`. Briefs already written are deleted after 7 days. |
 | `coldResumeNotice` | `true` | `false` turns off the cold-resume notice (see UserPromptSubmit below), like `"coldResumeMode": "off"`. |
 | `coldResumeMode` | `"block"`, or `"notify"` in the desktop app | `"block"` holds the prompt once, `"notify"` lets it through with a one-line notice, `"off"` turns the notice off. |
@@ -89,9 +89,8 @@ context.
   pip, uv, poetry, pytest, cargo, go, gradle, maven, dotnet, make and more;
   see `DEFAULT_NOISY_COMMANDS` in `hooks/lib/config.mjs`) that aren't capped by
   a pipe, a redirect, a quiet flag or `thinwindow-run` → run as written, so
-  your permission rules match them, with their output cut afterwards (see
-  PostToolUse below); a soft block suggesting `thinwindow-run <cmd>` when
-  `rewrite` is off. Commands started in the background are left alone.
+  your permission rules match them, and their output comes back whole; a soft
+  block suggesting `thinwindow-run <cmd>` when `rewrite` is off. Commands started in the background are left alone.
 - Scope issues → fixed in place, or a soft block suggesting the fix when
   `rewrite` is off: a recursive search is limited to its first 100 lines (grep
   also skips `node_modules`, `.git`, `dist` and `build`), and a bare
@@ -109,21 +108,6 @@ context.
 - A content search (`output_mode: "content"`) with no `head_limit` gets
   `head_limit: 100`. File-list and count searches are left alone. With
   `rewrite` off, the cap is not applied and the search runs as sent.
-
-**PostToolUse `Bash`** (after the command ran)
-
-- A noisy command (as above), or several joined by `&&` (with `cd`s between
-  them), that succeeded and printed more than 10 lines on stdout or stderr:
-  that stream is cut to its last 10 lines, with the path of a log in the temp
-  dir that holds both streams whole. A cut stdout starts with the command, the
-  duration and its line count. A command that also runs something else
-  (`npm test && cat out.json`, `npm test || true`, `npm test | tee log`) is
-  left as it is, since its output or its exit code isn't only the noisy
-  part's. With `rewrite` off, nothing is cut.
-- A command that failed comes back as Claude Code returns it: a failure fires
-  PostToolUseFailure, which can't replace a tool's output.
-- Background commands, interrupted ones and commands on `allowlist.commands`
-  are left alone.
 
 **`thinwindow-run`** keeps the full log in the temp dir and prints the exit
 code and duration, then the last 10 lines when the command succeeded, or the

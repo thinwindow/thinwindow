@@ -1,7 +1,7 @@
 // PreToolUse guard for the Bash tool.
 // Bash input: { command, description?, timeout?, run_in_background? }
 // https://code.claude.com/docs/en/hooks#bash
-import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, parse as parsePath, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ import { countLines, findGitRoot, isBinary, isLockfile, isMinified } from './fil
 import { displayPath, isAllowlistedPath } from './read-guard.mjs';
 import { baseName, commandWords, parseShell } from './shell.mjs';
 import { consumeDenied, recordDenied } from './state.mjs';
-import { SUCCESS_TAIL_LINES, Summarizer, formatSummary, newLogPath } from '../../skills/thinwindow/scripts/thinwindow-run.mjs';
+import { SUCCESS_TAIL_LINES } from '../../skills/thinwindow/scripts/thinwindow-run.mjs';
 
 // Later pipeline stages that bound what reaches the agent.
 const CAPPING = new Set(['head', 'tail', 'wc', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'sed', 'awk', 'jq', 'cut', 'uniq']);
@@ -486,7 +486,7 @@ export function checkBash({ input, config, state, projectDir, now = Date.now(), 
   }
 
   // Rewrite mode lets a noisy command run as written, so it still matches the
-  // user's permission rules, and cuts its output afterwards (trimOutput).
+  // user's permission rules.
   if (config.rewrite) return { action: 'allow', kind: 'ok' };
   // Noisy commands that aren't capped, with rewrite mode off: soft block.
   const noisy = findNoisy(parsed, ctx);
@@ -504,61 +504,4 @@ export function checkBash({ input, config, state, projectDir, now = Date.now(), 
       'or on failure the last 40 lines and the error lines. ' +
       'Or cap it yourself (quiet flag, or | tail -n 40). To run it uncapped anyway, repeat the exact same command.',
   };
-}
-
-// True when exit 0 means every noisy part succeeded and all the output is
-// theirs: noisy commands and `cd`s joined by &&. `npm test && cat out.json`,
-// `make && ./a.out`, `npm test || true` or `npm test | tee log` are left as
-// they are.
-function onlyNoisy(parsed, ctx) {
-  const noisy = new Set(findNoisy(parsed, ctx).map((h) => h.pipeline));
-  const ps = parsed.pipelines;
-  return (
-    noisy.size > 0 &&
-    ps.every((p, i) => {
-      if (i > 0 && ctx.source.slice(ps[i - 1].end, p.start).trim() !== '&&') return false;
-      return p.stages.length === 1 && (noisy.has(p) || words(p.stages[0])[0] === 'cd');
-    })
-  );
-}
-
-const summarize = (text) => {
-  const s = new Summarizer();
-  s.push(text);
-  return s.finish();
-};
-
-// PostToolUse, rewrite mode: an uncapped noisy command ran as written; a long
-// output is cut to the last lines of each stream, and the whole of it goes to
-// a log file. Only a successful run fires PostToolUse; a failed one fires
-// PostToolUseFailure, which can't replace output, so it comes back as Claude
-// Code returns it. Returns the new tool_response, or null to keep it.
-// https://code.claude.com/docs/en/hooks#posttooluse-decision-control
-export function trimOutput({ input, config, base }) {
-  const ti = input.tool_input || {};
-  const res = input.tool_response;
-  const command = ti.command;
-  if (typeof command !== 'string' || ti.run_in_background === true) return null;
-  // Bash's tool_response is { stdout, stderr, interrupted, isImage, ... }; a
-  // command moved to the background has a backgroundTaskId.
-  if (!res || typeof res.stdout !== 'string' || res.interrupted || res.isImage || res.backgroundTaskId) return null;
-  if (config.allowCommandPatterns.some((re) => re.test(command))) return null;
-  const parsed = parseShell(command);
-  if (!parsed.ok || !onlyNoisy(parsed, { config, source: command })) return null;
-  const stderr = typeof res.stderr === 'string' ? res.stderr : '';
-  const out = summarize(res.stdout);
-  const err = summarize(stderr);
-  if (out.lines <= SUCCESS_TAIL_LINES && err.lines <= SUCCESS_TAIL_LINES) return null;
-  const logPath = newLogPath(command, base);
-  writeFileSync(logPath, stderr ? `${res.stdout}\n--- stderr ---\n${stderr}` : res.stdout);
-  const trimmed = { ...res };
-  if (out.lines > SUCCESS_TAIL_LINES) {
-    const durationMs = Number.isFinite(input.duration_ms) ? input.duration_ms : null;
-    trimmed.stdout = formatSummary({ display: command, code: 0, signal: null, durationMs, summary: out, logPath });
-  }
-  if (err.lines > SUCCESS_TAIL_LINES) {
-    const tail = err.tail.slice(-SUCCESS_TAIL_LINES).join('\n');
-    trimmed.stderr = `--- last ${SUCCESS_TAIL_LINES} of ${err.lines} stderr lines; full log: ${logPath} ---\n${tail}\n`;
-  }
-  return trimmed;
 }
